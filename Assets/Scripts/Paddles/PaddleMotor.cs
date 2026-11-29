@@ -7,6 +7,7 @@ public class PaddleMotor : MonoBehaviour
     private BoxCollider2D paddleCollider;
     [SerializeField] private BoxCollider2D topWallCollider;
     [SerializeField] private BoxCollider2D bottomWallCollider;
+    [SerializeField] private MatchController matchController;
     private float topWallLowerPosition;
     private float bottomWallUpperPosition;
     private float paddleHalfSize;
@@ -22,6 +23,16 @@ public class PaddleMotor : MonoBehaviour
         rb = GetComponent<Rigidbody2D>();
         paddleCollider = GetComponent<BoxCollider2D>();
     }
+    private void OnEnable()
+    {
+        matchController.OnGoalScored += OnGoalScored;
+    }
+
+    private void OnDisable()
+    {
+        matchController.OnGoalScored -= OnGoalScored;
+    }
+
     private void Start()
     {
         paddleInitialPosition = transform.position;
@@ -38,6 +49,7 @@ public class PaddleMotor : MonoBehaviour
 
     private void MovePaddle()
     {
+        if(matchController.MatchState != MatchState.Playing) return;
         float verticalIntent = paddleInput.VerticalIntent();
 
         if(verticalIntent == 0) return;
@@ -51,6 +63,11 @@ public class PaddleMotor : MonoBehaviour
         rb.MovePosition(finalPosition);
     }
 
-    public void ResetPaddlePosition() => transform.position = paddleInitialPosition;
+    private void OnGoalScored()
+    {
+        ResetPaddlePosition();
+    }
+
+    private void ResetPaddlePosition() => transform.position = paddleInitialPosition;
 
 }

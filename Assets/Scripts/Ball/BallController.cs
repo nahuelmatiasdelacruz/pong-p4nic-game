@@ -18,6 +18,7 @@ public class BallController : MonoBehaviour
 
     public void ResetBallPosition()
     {
+        rb.linearVelocity = Vector2.zero;
         isActive = false;
         transform.position = initialBallPosition;
     }
@@ -41,7 +42,17 @@ public class BallController : MonoBehaviour
 
     private void OnCollisionEnter2D(Collision2D collision)
     {
-        
+        if (collision.gameObject.CompareTag("Paddle"))
+        {
+            if(rb.linearVelocityX > 0)
+            {
+                Debug.Log("Yendo a la derecha");
+            }
+            else
+            {
+                Debug.Log("Yendo a la izquierda");
+            }
+        }
     }
 }
 
