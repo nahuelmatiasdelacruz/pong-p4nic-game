@@ -3,6 +3,7 @@ using UnityEngine;
 public class PauseUI : MonoBehaviour
 {
     [SerializeField] private MatchController matchController;
+    [SerializeField] private GameObject pauseContainer;
 
     private void OnEnable()
     {
@@ -16,6 +17,6 @@ public class PauseUI : MonoBehaviour
 
     private void OnGamePaused()
     {
-        gameObject.SetActive(!gameObject.activeSelf);
+        pauseContainer.SetActive(!pauseContainer.activeSelf);
     }
 }

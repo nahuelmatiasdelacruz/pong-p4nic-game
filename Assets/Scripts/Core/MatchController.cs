@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 
 public class MatchController : MonoBehaviour
 {
@@ -46,16 +47,15 @@ public class MatchController : MonoBehaviour
 
     private void OnPausePressed(InputAction.CallbackContext ctx)
     {
-        if(matchState == MatchState.GameOver) return;
+        if (matchState != MatchState.Playing && matchState != MatchState.Paused) return;
         OnMatchPaused?.Invoke();
-        if(matchState == MatchState.Playing)
+        if (matchState == MatchState.Playing)
         {
-            matchState = MatchState.Paused;
-            Time.timeScale = 0f;
-        }else if(matchState == MatchState.Paused)
+            PauseGame();
+        }
+        else if (matchState == MatchState.Paused)
         {
-            matchState = MatchState.Playing;
-            Time.timeScale = 1f;
+            ResumeGame();
         }
     }
 
@@ -63,8 +63,8 @@ public class MatchController : MonoBehaviour
     {
         OnGoalScored?.Invoke();
         matchRules.AddPlayerGoal(isPlayerOne);
-        OnScoreChanged?.Invoke(matchRules.PlayerOneGoals,matchRules.PlayerTwoGoals);
-        if(matchRules.Winner != null)
+        OnScoreChanged?.Invoke(matchRules.PlayerOneGoals, matchRules.PlayerTwoGoals);
+        if (matchRules.Winner != null)
         {
             Debug.Log("We have a winner? " + matchRules.Winner);
             matchState = MatchState.GameOver;
@@ -79,6 +79,7 @@ public class MatchController : MonoBehaviour
 
     private IEnumerator StartGame()
     {
+        OnMatchStarted?.Invoke();
         matchState = MatchState.Serving;
         OnMatchStateChanged?.Invoke(matchState);
         yield return new WaitForSeconds(3f);
@@ -100,10 +101,27 @@ public class MatchController : MonoBehaviour
         ballController.LaunchBall();
     }
 
-    private void ResetGame()
+    public void ResumeGame()
+    {
+        matchState = MatchState.Playing;
+        Time.timeScale = 1f;
+    }
+
+    private void PauseGame()
+    {
+        matchState = MatchState.Paused;
+        Time.timeScale = 0f;
+    }
+
+    public void ResetGame()
     {
         matchRules.ResetMatch();
         ballController.ResetBallPosition();
         StartCoroutine(StartGame());
+    }
+
+    public void ReturnToMenu()
+    {
+        SceneManager.LoadScene("MainMenu");
     }
 }

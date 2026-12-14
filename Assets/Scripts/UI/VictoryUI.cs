@@ -12,16 +12,22 @@ public class VictoryUI : MonoBehaviour
     private void OnEnable()
     {
         matchController.OnMatchEnded += OnGameOver;
+        matchController.OnMatchStarted += OnMatchStarted;
     }
 
     private void OnDisable()
     {
         matchController.OnMatchEnded -= OnGameOver;
+        matchController.OnMatchStarted -= OnMatchStarted;
+    }
+
+    private void OnMatchStarted()
+    {
+        gameObject.SetActive(false);
     }
 
     private void OnGameOver(string winner)
     {
-        Debug.Log("Winner");
         gameOverUIText.SetText("Game Over - Winner: " + winner);
         gameObject.SetActive(true);
     }
