@@ -16,7 +16,7 @@ public class MatchController : MonoBehaviour
     public event Action OnMatchStarted;
     public event Action<MatchState> OnMatchStateChanged;
     public event Action OnMatchPaused;
-    public event Action OnMatchEnded;
+    public event Action<string> OnMatchEnded;
     public event Action OnGoalScored;
     public event Action<int, int> OnScoreChanged;
 
@@ -46,6 +46,8 @@ public class MatchController : MonoBehaviour
 
     private void OnPausePressed(InputAction.CallbackContext ctx)
     {
+        if(matchState == MatchState.GameOver) return;
+        OnMatchPaused?.Invoke();
         if(matchState == MatchState.Playing)
         {
             matchState = MatchState.Paused;
@@ -64,8 +66,9 @@ public class MatchController : MonoBehaviour
         OnScoreChanged?.Invoke(matchRules.PlayerOneGoals,matchRules.PlayerTwoGoals);
         if(matchRules.Winner != null)
         {
+            Debug.Log("We have a winner? " + matchRules.Winner);
             matchState = MatchState.GameOver;
-            OnMatchEnded?.Invoke();
+            OnMatchEnded?.Invoke(matchRules.Winner);
             ballController.ResetBallPosition();
         }
         else
@@ -86,6 +89,7 @@ public class MatchController : MonoBehaviour
 
     private IEnumerator ContinueAfterGoal()
     {
+        Debug.Log("Continuing after goal");
         matchState = MatchState.Serving;
         OnMatchStateChanged?.Invoke(matchState);
         ballController.DisableBall();

@@ -46,11 +46,11 @@ public class BallController : MonoBehaviour
         {
             if(rb.linearVelocityX > 0)
             {
-                Debug.Log("Yendo a la derecha");
+                // right
             }
             else
             {
-                Debug.Log("Yendo a la izquierda");
+                // left
             }
         }
     }
