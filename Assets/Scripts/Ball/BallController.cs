@@ -18,13 +18,13 @@ public class BallController : MonoBehaviour
 
     public void ResetBallPosition()
     {
-        rb.linearVelocity = Vector2.zero;
-        isActive = false;
+        DisableBall();
         transform.position = initialBallPosition;
     }
     public void LaunchBall()
     {
         isActive = true;
+        currentSpeed = matchConfig.InitialSpeed;
         float randomAngle = Random.Range(-matchConfig.MaxAngle, matchConfig.MaxAngle) * Mathf.Deg2Rad;
         int randomHorizontalDir = Random.Range(0, 2) == 0 ? -1 : 1;
 
@@ -38,10 +38,12 @@ public class BallController : MonoBehaviour
     public void DisableBall()
     {
         isActive = false;
+        rb.linearVelocity = Vector2.zero;
     }
 
     private void OnCollisionEnter2D(Collision2D collision)
     {
+        if(!isActive) return;
         if (collision.gameObject.CompareTag("Paddle"))
         {
             if(rb.linearVelocityX > 0)
@@ -53,6 +55,16 @@ public class BallController : MonoBehaviour
                 // left
             }
         }
+    }
+
+    private void OnHitPaddle()
+    {
+        
+    }
+
+    private void OnHitWall()
+    {
+        
     }
 }
 
