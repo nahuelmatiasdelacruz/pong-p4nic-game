@@ -1,4 +1,5 @@
-using System.Collections;
+using System;
+using UnityEditor;
 using UnityEngine;
 
 public class BallController : MonoBehaviour
@@ -8,6 +9,9 @@ public class BallController : MonoBehaviour
     private Rigidbody2D rb;
     private float currentSpeed;
     private bool isActive = false;
+
+    public event Action OnHitPaddle;
+    public event Action OnHitWall;
 
     private void Awake()
     {
@@ -25,8 +29,8 @@ public class BallController : MonoBehaviour
     {
         isActive = true;
         currentSpeed = matchConfig.InitialSpeed;
-        float randomAngle = Random.Range(-matchConfig.MaxAngle, matchConfig.MaxAngle) * Mathf.Deg2Rad;
-        int randomHorizontalDir = Random.Range(0, 2) == 0 ? -1 : 1;
+        float randomAngle = UnityEngine.Random.Range(-matchConfig.MaxAngle, matchConfig.MaxAngle) * Mathf.Deg2Rad;
+        int randomHorizontalDir = UnityEngine.Random.Range(0, 2) == 0 ? -1 : 1;
 
         float xComponent = Mathf.Cos(randomAngle) * randomHorizontalDir;
         float yComponent = Mathf.Sin(randomAngle);
@@ -43,28 +47,57 @@ public class BallController : MonoBehaviour
 
     private void OnCollisionEnter2D(Collision2D collision)
     {
-        if(!isActive) return;
+        if (!isActive) return;
         if (collision.gameObject.CompareTag("Paddle"))
         {
-            if(rb.linearVelocityX > 0)
+            HandleHitPaddle(collision);
+        }
+        else if (collision.gameObject.CompareTag("Wall"))
+        {
+            HandleHitWall(collision);
+        }
+    }
+    private void HandleHitPaddle(Collision2D collision)
+    {
+        OnHitPaddle?.Invoke();
+        float angle = GetHitFactor(collision) * matchConfig.MaxAngle * Mathf.Deg2Rad;
+        float horizontalDir = (collision.transform.position.x > transform.position.x) ? -1 : 1;
+        float x = Mathf.Cos(angle) * horizontalDir;
+        float y = Mathf.Sin(angle);
+        Vector2 dir = new Vector2(x,y).normalized;
+        currentSpeed = Mathf.Clamp(currentSpeed + matchConfig.SpeedIncrement,matchConfig.InitialSpeed,matchConfig.MaxSpeed);
+        rb.linearVelocity = dir * currentSpeed;
+    }
+
+    private void HandleHitWall(Collision2D collision)
+    {
+        OnHitWall?.Invoke();
+        bool isBallBellowWall = transform.position.y < collision.transform.position.y;
+        float xSpeed = rb.linearVelocityX;
+        float ySpeed = rb.linearVelocityY;
+        if(Mathf.Abs(ySpeed) > 0.15f)
+        {
+            ySpeed *= -1f;
+        }
+        else
+        {
+            if (isBallBellowWall)
             {
-                // right
+                ySpeed *= 0.25f * -1;
             }
             else
             {
-                // left
+                ySpeed *= 0.25f * 1;
             }
         }
+        Vector2 newVector = new Vector2(xSpeed, ySpeed);
+        rb.linearVelocity = newVector.normalized * currentSpeed;
     }
 
-    private void OnHitPaddle()
+    private float GetHitFactor(Collision2D paddleCollision)
     {
-        
-    }
-
-    private void OnHitWall()
-    {
-        
+        float factor = transform.position.y - paddleCollision.transform.position.y;
+        float hit = factor / (paddleCollision.collider.bounds.size.y * 0.5f);
+        return Mathf.Clamp(hit, -1, 1);
     }
 }
-
